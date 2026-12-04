@@ -21,4 +21,5 @@ bct: OUT = comp/bct
 bct: build
 
 build:
+	mkdir -p comp
 	$(CC) $(FLAGS) $(HEADER) $(MAIN) $(EXTRA) -o $(OUT)
