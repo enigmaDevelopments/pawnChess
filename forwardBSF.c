@@ -20,7 +20,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
             if (p1Turn){
                 #pragma omp parallel for simd reduction(inscan, +:prefix) private(count) if (numBoards != 1)
                 for (int i = 0; i < numBoards; i++){
-                    if (p1Win(boards[i]) || p2Win(boards[i]))
+                    if (p1Win(boards[i]) | p2Win(boards[i]))
                         moves[i] = (struct Moves) {0, 0, 1};
                     else
                         moves[i] = getMovesP1(boards[i]);
@@ -35,7 +35,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
             else{
                 #pragma omp parallel for simd reduction(inscan, +:prefix) private(count) if (numBoards != 1)
                 for (int i = 0; i < numBoards; i++){
-                    if (p1Win(boards[i]) || p2Win(boards[i]))
+                    if (p1Win(boards[i]) | p2Win(boards[i]))
                         moves[i] = (struct Moves) {0, 0, 0x8000000000000000ULL};
                     else
                         moves[i] = getMovesP2(boards[i]);

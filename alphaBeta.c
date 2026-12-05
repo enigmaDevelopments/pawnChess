@@ -1,7 +1,7 @@
 #include "functions.h"
 #include "bfs.h"
 
-void alphaBeta(Board* b,int** moveCount,int* moveCountCount, int depth, bool p1Turn){
+void alphaBeta(struct Board* b,int** moveCount,int* moveCountCount, int depth, bool p1Turn){
     uint8_t** alphas = malloc(sizeof(*uint8_t) * depth);
     uint8_t** betas = malloc(sizeof(*uint8_t) * depth);
 
@@ -16,7 +16,7 @@ void alphaBeta(Board* b,int** moveCount,int* moveCountCount, int depth, bool p1T
             alphas[depth-1][i] = betas[i] = 0;
             continue;
         }
-        Moves m = p1Turn? getMovesP1(b[i]): getMovesP2(b[i]);
+        struct Moves m = p1Turn? getMovesP1(b[i]): getMovesP2(b[i]);
         if (m.strightMoves | m.leftMoves | m.rightMoves){
             alphas[depth-1][i] = 0;
             betas[depth-1][i] = 3;

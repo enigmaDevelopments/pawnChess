@@ -13,8 +13,8 @@ struct Board{
 };
 struct AiOut
 {
-    uint_fast8_t score;
-    int8_t move;
+    uint16_t score;
+    uint_fast8_t move;
 };
 
 #endif
