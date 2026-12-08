@@ -1,5 +1,6 @@
 #include "functions.h"
 #include "bfs.h"
+#include "forwardBFS.h"
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -17,36 +18,22 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
             moveCounts[d][0] = 0;
             int prefix = 0;
             int count;
-            if (p1Turn){
+            if (p1Turn)
                 #pragma omp parallel for simd reduction(inscan, +:prefix) private(count) if (numBoards != 1)
                 for (int i = 0; i < numBoards; i++){
-                    if (p1Win(boards[i]) | p2Win(boards[i]))
-                        moves[i] = (struct Moves) {0, 0, 1};
-                    else
-                        moves[i] = getMovesP1(boards[i]);
-                    count = POPCOUNT(moves[i].strightMoves) + POPCOUNT(moves[i].leftMoves) + POPCOUNT(moves[i].rightMoves);
-                    if (count == 0)
-                        count = 1;
+                    count = getMoveCounts(i, moves, boards, getMovesP1);
                     prefix += count;
                     #pragma omp scan inclusive(prefix)
                     moveCounts[d][i+1] = prefix;
                 }
-            }
-            else{
+            else
                 #pragma omp parallel for simd reduction(inscan, +:prefix) private(count) if (numBoards != 1)
                 for (int i = 0; i < numBoards; i++){
-                    if (p1Win(boards[i]) | p2Win(boards[i]))
-                        moves[i] = (struct Moves) {0, 0, 0x8000000000000000ULL};
-                    else
-                        moves[i] = getMovesP2(boards[i]);
-                    count = POPCOUNT(moves[i].strightMoves) + POPCOUNT(moves[i].leftMoves) + POPCOUNT(moves[i].rightMoves);
-                    if (count == 0)
-                        count = 1;
+                    count = getMoveCounts(i, moves, boards, getMovesP2);
                     prefix += count;
                     #pragma omp scan inclusive(prefix)
                     moveCounts[d][i+1] = prefix;   
                 }
-            }
         }
 
         moveCountsCount[d+1] = moveCounts[d][numBoards];
@@ -57,91 +44,14 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
             else
                omp_set_schedule(omp_sched_dynamic, 1024);
         #endif
-        if (p1Turn){
+        if (p1Turn)
             #pragma omp parallel for if (numBoards != 1) schedule(runtime)
-            for (int i = 0; i < numBoards; i++){
-                {
-                    uint64_t con = moves[i].leftMoves | moves[i].strightMoves | moves[i].rightMoves;
-                    if (!con){
-                        newBoards[moveCounts[d][i]] = (struct Board){0x10000000ULL,0x1000000000ULL};
-                        continue;
-                    }
-                    else if (con== 1){
-                        newBoards[moveCounts[d][i]] = boards[i];
-                        continue;
-                    }
-                }
-  
-                int offset = 0;
-                #pragma unroll
-                for (short j = 0; j < 3; j++){
-                    uint64_t *move = (uint64_t *)&moves[i] + j;
-                    while (*move){
-                        long long k = 1ULL << CTZ(*move);
-                        *move ^= k;
-                        if (j == 0){
-                            uint64_t newP1 = boards[i].p1 | k;
-                            newP1 ^= k >> 8;
-                            newBoards[moveCounts[d][i] + offset++] = (struct Board){newP1, boards[i].p2};
-                        }
-                        else if (j == 1){
-                            uint64_t newP1 = boards[i].p1 | k;
-                            newP1 ^= k >> 9;
-                            uint64_t newP2 = boards[i].p2 ^ k;
-                            newBoards[moveCounts[d][i] + offset++] = (struct Board){newP1, newP2};
-                        }
-                        else if (j == 2){
-                            uint64_t newP1 = boards[i].p1 | k;
-                            newP1 ^= k >> 7;
-                            uint64_t newP2 = boards[i].p2 ^ k;
-                            newBoards[moveCounts[d][i] + offset++] = (struct Board){newP1, newP2};
-                        }
-                    }
-                }
-            }
-        }
-        else{
+            for (int i = 0; i < numBoards; i++)
+                makeMovesP1(d, i, moves, boards, newBoards, moveCounts);
+        else
             #pragma omp parallel for if (numBoards != 1) schedule(runtime)
-            for (int i = 0; i < numBoards; i++){
-                {
-                    uint64_t con = moves[i].leftMoves | moves[i].strightMoves | moves[i].rightMoves;
-                    if (!con){
-                        newBoards[moveCounts[d][i]] = (struct Board){0x10000000ULL,0x1000000000ULL};
-                        continue;
-                    }
-                    else if (con == 0x8000000000000000ULL){
-                        newBoards[moveCounts[d][i]] = boards[i];
-                        continue;
-                    }
-                }
-                int offset = 0;
-                #pragma unroll
-                for (short j = 0; j < 3; j++){
-                    uint64_t *move = (uint64_t *)&moves[i] + j;
-                    while (*move){
-                        long long k = 1ULL << CTZ(*move);
-                        *move ^= k;
-                        if (j == 0){
-                            uint64_t newP2 = boards[i].p2 | k;
-                            newP2 ^= k << 8;
-                            newBoards[moveCounts[d][i]+ offset++] = (struct Board){boards[i].p1, newP2};
-                        }
-                        else if (j == 1){
-                            uint64_t newP2 = boards[i].p2 | k;
-                            newP2 ^= k << 7;
-                            uint64_t newP1 = boards[i].p1 ^ k;
-                            newBoards[moveCounts[d][i]+ offset++] = (struct Board){newP1, newP2};
-                        }
-                        else if (j == 2){
-                            uint64_t newP2 = boards[i].p2 | k;
-                            newP2 ^= k << 9;
-                            uint64_t newP1 = boards[i].p1 ^ k;
-                            newBoards[moveCounts[d][i]+ offset++] = (struct Board){newP1, newP2};
-                        }
-                    }
-                }
-            }
-        }
+            for (int i = 0; i < numBoards; i++)
+               makeMovesP2(d, i, moves, boards, newBoards, moveCounts);
 
         free(moves);
         numBoards = moveCountsCount[d+1];

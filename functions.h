@@ -1,3 +1,5 @@
+#ifndef FUNCTIONS
+#define FUNCTIONS
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -73,3 +75,4 @@ static inline bool p2Win(struct Board b){
 
 struct AiOut Ai (struct Board b, int depth);
 
+#endif
