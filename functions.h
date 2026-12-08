@@ -32,13 +32,13 @@ static inline int16_t getScoreHelper(struct Board b, uint64_t mask, uint64_t mas
     int p1Pos = -1;
     int p2Pos = -1;
     if (p1){
-        p1Pos = 7 - (__builtin_clzll(p1) / 8);
-        int add = weights[p1Pos] * (__builtin_popcountll(p1) - __builtin_popcountll(p2Sides));
+        p1Pos = 7 - (CLZ(p1) / 8);
+        int add = weights[p1Pos] * (POPCOUNT(p1) - POPCOUNT(p2Sides));
         delta += (0 < add) ? add : 0;
     }
     if (p2){
-        p2Pos = 7 - (__builtin_ctzll(p2) / 8);
-        int add = weights[p2Pos] * (__builtin_popcountll(p2) - __builtin_popcountll(p1Sides));
+        p2Pos = 7 - (CTZ(p2) / 8);
+        int add = weights[p2Pos] * (POPCOUNT(p2) - POPCOUNT(p1Sides));
         delta -= (0 < add) ? add : 0;
     }
     if (p1 && p2 && p1Pos < 7-p2Pos)
@@ -50,8 +50,8 @@ static inline int16_t getScore(struct Board b){
     uint64_t mask = 0x00000000000000FF;
     #pragma unroll
     for (int i = 0; i < 7; i++, mask <<= 8){
-        score += weights[i] * __builtin_popcountll(b.p1 & mask);
-        score -= weights[6-i] * __builtin_popcountll(b.p2 & mask);
+        score += weights[i] * POPCOUNT(b.p1 & mask);
+        score -= weights[6-i] * POPCOUNT(b.p2 & mask);
     }
     mask = 0x0101010101010101;
     uint64_t mask2 = 0x0202020202020202;

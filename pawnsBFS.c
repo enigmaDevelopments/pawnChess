@@ -23,7 +23,7 @@ struct AiOut Ai (struct Board b, int depth){
     for (short i = 0; i < 3; i++){
         uint64_t *move = (uint64_t *)&m + i;
         while (*move){
-            int pos = __builtin_ctzll(*move);
+            int pos = CTZ(*move);
             long long j = 1ULL << pos;
             *move ^= j;
             if (chosen-- == 0) {

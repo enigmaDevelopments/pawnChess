@@ -24,7 +24,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
                         moves[i] = (struct Moves) {0, 0, 1};
                     else
                         moves[i] = getMovesP1(boards[i]);
-                    count = __builtin_popcountll(moves[i].strightMoves) + __builtin_popcountll(moves[i].leftMoves) + __builtin_popcountll(moves[i].rightMoves);
+                    count = POPCOUNT(moves[i].strightMoves) + POPCOUNT(moves[i].leftMoves) + POPCOUNT(moves[i].rightMoves);
                     if (count == 0)
                         count = 1;
                     prefix += count;
@@ -39,7 +39,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
                         moves[i] = (struct Moves) {0, 0, 0x8000000000000000ULL};
                     else
                         moves[i] = getMovesP2(boards[i]);
-                    count = __builtin_popcountll(moves[i].strightMoves) + __builtin_popcountll(moves[i].leftMoves) + __builtin_popcountll(moves[i].rightMoves);
+                    count = POPCOUNT(moves[i].strightMoves) + POPCOUNT(moves[i].leftMoves) + POPCOUNT(moves[i].rightMoves);
                     if (count == 0)
                         count = 1;
                     prefix += count;
@@ -77,7 +77,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
                 for (short j = 0; j < 3; j++){
                     uint64_t *move = (uint64_t *)&moves[i] + j;
                     while (*move){
-                        long long k = 1ULL << __builtin_ctzll(*move);
+                        long long k = 1ULL << CTZ(*move);
                         *move ^= k;
                         if (j == 0){
                             uint64_t newP1 = boards[i].p1 | k;
@@ -119,7 +119,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
                 for (short j = 0; j < 3; j++){
                     uint64_t *move = (uint64_t *)&moves[i] + j;
                     while (*move){
-                        long long k = 1ULL << __builtin_ctzll(*move);
+                        long long k = 1ULL << CTZ(*move);
                         *move ^= k;
                         if (j == 0){
                             uint64_t newP2 = boards[i].p2 | k;

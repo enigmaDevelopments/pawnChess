@@ -11,7 +11,7 @@ struct AiOut Ai (struct Board b, int depth){
         uint64_t *move = (uint64_t *)&m+i;
         while (*move) {
             int16_t newscore = INT16_MIN;
-            long long j = 1ULL << __builtin_ctzll(*move);
+            long long j = 1ULL << CTZ(*move);
             *move ^= j;
             if (i == 0){
                 uint64_t newP1 = b.p1 | j;
@@ -37,10 +37,10 @@ struct AiOut Ai (struct Board b, int depth){
             if (score < newscore){
                 score = newscore;
                 bestMoveCount = 1;
-                bestMoves[0] = __builtin_ctzll(j) * 3 + i;
+                bestMoves[0] = CTZ(j) * 3 + i;
             }
             else if (score == newscore)
-                bestMoves[bestMoveCount++] = __builtin_ctzll(j) * 3 + i;
+                bestMoves[bestMoveCount++] = CTZ(j) * 3 + i;
 
         }
     }

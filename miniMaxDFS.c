@@ -17,7 +17,7 @@ int16_t miniMax (struct Board b, int16_t alpha, int16_t beta, int depth, bool p1
             uint64_t *move = (uint64_t *)&m+i;
             while (*move){
                 int16_t newscore = INT16_MIN;
-                long long j = 1ULL << __builtin_ctzll(*move);
+                long long j = 1ULL << CTZ(*move);
                 *move ^= j;
                 if (i == 0){
                     uint64_t newP1 = b.p1 | j;
@@ -63,7 +63,7 @@ int16_t miniMax (struct Board b, int16_t alpha, int16_t beta, int depth, bool p1
             uint64_t *move = (uint64_t *)&m+i;
             while (*move) {
                 int16_t newscore = INT16_MAX;
-                long long j = 1ULL << __builtin_ctzll(*move);
+                long long j = 1ULL << CTZ(*move);
                 *move ^= j;
                 if (i == 0){
                     uint64_t newP2 = b.p2 | j;

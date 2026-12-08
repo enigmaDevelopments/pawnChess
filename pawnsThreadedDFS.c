@@ -16,7 +16,7 @@ struct AiOut Ai (struct Board b, int depth){
         for (short i = 0; i< 3; i++){
             uint64_t *move = (uint64_t*)&m+i;
             while (*move) {
-                boardsLong[boardCount] = 1ULL << __builtin_ctzll(*move);
+                boardsLong[boardCount] = 1ULL << CTZ(*move);
                 *move ^= boardsLong[boardCount++];
             }
             if (i != 2)
@@ -58,11 +58,11 @@ struct AiOut Ai (struct Board b, int depth){
         #pragma omp critical
         {
             if (score == newscore)
-                bestMoves[bestMoveCount++] = __builtin_ctzll(boards[i]) * 3 + moveType;
+                bestMoves[bestMoveCount++] = CTZ(boards[i]) * 3 + moveType;
             else if (score < newscore){
                 score = newscore;
                 bestMoveCount = 1;
-                bestMoves[0] = __builtin_ctzll(boards[i]) * 3 + moveType;
+                bestMoves[0] = CTZ(boards[i]) * 3 + moveType;
             }
         }
     }
