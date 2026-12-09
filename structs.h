@@ -18,10 +18,11 @@ struct AiOut
 };
 #ifdef __CUDACC__
     #define HD __host__ __device__
-    #define DEVICE __device__
+    #define BLOCK 256
+    #define GETIDX int idx = blockIdx.x * BLOCK + threadIdx.x; if (n<idx) return;
+    #define GETBLOCKS int blocks = (numBoards + BLOCK - 1) / BLOCK; 
 #else
     #define HD 
-    #define DEVICE 
 #endif
 #ifdef __CUDA_ARCH__
     #define POPCOUNT(a) (__popcll(a))

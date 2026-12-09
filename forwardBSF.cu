@@ -2,40 +2,28 @@
 #include <thrust/scan.h>
 #include <thrust/execution_policy.h>
 
-#define BLOCK 256
-
 __global__ void moveCountsKernalP1(struct Moves* moves, struct Board* boards, int* moveCountsD, int n){
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n < idx)
-        return;
+    GETIDX
     if (idx == 0)
         moveCountsD[0] = 0;
     moveCountsD[idx+1] = getMoveCounts(idx, moves, boards, getMovesP1);
 }
 __global__ void moveCountsKernalP1(struct Moves* moves, struct Board* boards, int* moveCountsD, int n){
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n < idx)
-        return;
+    GETIDX
     if (idx == 0)
         moveCountsD[0] = 0;
     moveCountsD[idx+1] = getMoveCounts(idx, moves, boards, getMovesP2);
 }
 __global__ void makeMovesKernalP1(struct Moves* moves, struct Board* boards,struct Board* newBoards, int* moveCountsD, int n){
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n < idx)
-        return;
+    GETIDX
     makeMovesP1(moves[idx], boards[idx], newBoards, moveCountsD[idx]);
 }
 __global__ void makeMovesKernalP1(struct Moves* moves, struct Board* boards,struct Board* newBoards, int* moveCountsD, int n){
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n < idx)
-        return;
+    GETIDX
     makeMovesP1(moves[idx], boards[idx], newBoards, moveCountsD[idx]);
 }
 __global__ void makeMovesKernalP2(struct Moves* moves, struct Board* boards,struct Board* newBoards, int* moveCountsD, int n){
-    int idx = blockIdx.x * blockDim.x + threadIdx.x;
-    if (n < idx)
-        return;
+    GETIDX
     makeMovesP2(moves[idx], boards[idx], newBoards, moveCountsD[idx]);
 }
 
@@ -48,7 +36,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
     for (; d < *depthPtr; d++){
         cudaMalloc(moves, sizeof(struct Moves) * numBoards);
         cudaMalloc(moveCounts[d], sizeof(int) * (numBoards+1));
-        int blocks = (numBoards + BLOCK - 1) / BLOCK;
+        GETBLOCKS
         
         if (p1Turn)
             moveCountsKernalP1<<<blocks, BLOCK>>>(moves, boards, moveCounts[d], numBoards);
