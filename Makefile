@@ -1,25 +1,51 @@
-CC = gcc
-FLAGS = -O3
-HEADER = functions.h structs.h
-MAIN = main.c
-
-	
-dcs: EXTRA = miniMaxDFS.c pawnsSequentalDFS.c dfs.h
+dcs: CC = gcc
+dcs: SOURCES = main.c miniMaxDFS.c pawnsSequentalDFS.c 
+dcs: HEADER = functions.h structs.h dfs.h
+dcs: EXTRA = $(HEADER)
+dcs: FLAGS = -O3
 dcs: OUT = comp/dcs
 dcs: build
 
-dct: EXTRA = -fopenmp miniMaxDFS.c pawnsThreadedDFS.c dfs.h 
+dct: CC = gcc
+dct: SOURCES = main.c miniMaxDFS.c pawnsThreadedDFS.c
+dct: HEADER = functions.h structs.h dfs.h
+dct: EXTRA = $(HEADER)
+dct: FLAGS = -O3 -fopenmp
 dct: OUT = comp/dct
 dct: build
 
-bcs: EXTRA = pawnsBFS.c bfs.h forwardBSF.c scoreBSF.c backwardBSF.c
+bcs: CC = gcc
+bcs: SOURCES = main.c pawnsBFS.c forwardBSF.c scoreBSF.c backwardBSF.c
+bcs: HEADER = functions.h structs.h bfs.h 
+bcs: EXTRA = $(HEADER)
+bcs: FLAGS = -O3
 bcs: OUT = comp/bcs
 bcs: build
 
-bct: EXTRA = -fopenmp pawnsBFS.c bfs.h forwardBSF.c scoreBSF.c backwardBSF.c
+bct: CC = gcc
+bct: SOURCES = main.c pawnsBFS.c forwardBSF.c scoreBSF.c backwardBSF.c
+bct: HEADER = functions.h structs.h bfs.h 
+bct: EXTRA = $(HEADER)
+bct: FLAGS = -O3 -fopenmp
 bct: OUT = comp/bct
 bct: build
 
-build:
+time: TIME = time
+time: test
+
+test:
+	make all
+	$(TIME) comp/dcs 10
+	$(TIME) comp/dct 10
+	$(TIME) comp/bct 10
+	$(TIME) comp/bct 10
+
+all:
+	make dcs
+	make dct
+	make bcs
+	make bct
+
+build $(SOURCES) $(HEADER):
 	mkdir -p comp
-	$(CC) $(FLAGS) $(HEADER) $(MAIN) $(EXTRA) -o $(OUT)
+	$(CC) $(FLAGS) $(SOURCES) $(EXTRA) -o $(OUT)
