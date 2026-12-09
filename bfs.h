@@ -2,12 +2,12 @@
 #define BFS
 #include "functions.h"
 
-void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int* depthPtr, bool p1Turn, uint64_t maxSize);
+void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int* depthPtr, bool p1Turn, int maxSize);
 int16_t* scorePass(struct Board* boards, int numBoards);
 int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount, int depth, bool p1Turn);
-#define MAXRAM (10000000000ull / 20ull)
+#define MAXRAM (10000000000 / 20)
 
-static inline int getMoveCounts(int i,struct Moves* moves, struct Board* boards, struct Moves (*operation)(struct Board)){
+HD static inline int getMoveCounts(int i,struct Moves* moves, struct Board* boards, struct Moves (*operation)(struct Board)){
     int count;
     if (p1Win(boards[i]) | p2Win(boards[i]))
         moves[i] = (struct Moves) {0, 0, 1};
@@ -19,7 +19,7 @@ static inline int getMoveCounts(int i,struct Moves* moves, struct Board* boards,
     return count;  
 }
 
-static inline void makeMovesP1(struct Moves moves, struct Board board, struct Board* newBoards, int moveCount){
+HD static inline void makeMovesP1(struct Moves moves, struct Board board, struct Board* newBoards, int moveCount){
     {
         uint64_t con = moves.leftMoves | moves.strightMoves | moves.rightMoves;
         if (!con){
@@ -59,7 +59,7 @@ static inline void makeMovesP1(struct Moves moves, struct Board board, struct Bo
         }
     }
 }
-static inline void makeMovesP2(struct Moves moves, struct Board board, struct Board* newBoards, int moveCount){
+HD static inline void makeMovesP2(struct Moves moves, struct Board board, struct Board* newBoards, int moveCount){
     {
         uint64_t con = moves.leftMoves | moves.strightMoves | moves.rightMoves;
         if (!con){
@@ -97,7 +97,7 @@ static inline void makeMovesP2(struct Moves moves, struct Board board, struct Bo
     }
 }
 
-static inline int16_t maximize(int i, int j, int** moveCounts, int16_t* lastScores){
+HD static inline int16_t maximize(int i, int j, int** moveCounts, int16_t* lastScores){
     int16_t localMax = INT16_MIN;
     #ifdef CPU
         #pragma omp simd reduction(max:localMax)
@@ -107,7 +107,7 @@ static inline int16_t maximize(int i, int j, int** moveCounts, int16_t* lastScor
             localMax = lastScores[k];
     return localMax;
 }
-static inline int16_t minimize(int i, int j, int** moveCounts,  int16_t* lastScores){
+HD static inline int16_t minimize(int i, int j, int** moveCounts,  int16_t* lastScores){
     int16_t localMin = INT16_MAX;
     #ifdef CPU
         #pragma omp simd reduction(min:localMin)

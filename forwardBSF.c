@@ -1,10 +1,9 @@
 #include "bfs.h"
 
 
-void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int* depthPtr, bool p1Turn, uint64_t maxSize){
+void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int* depthPtr, bool p1Turn, int maxSize){
     struct Board* boards = *boardsPtr;
     struct Moves* moves;
-    moveCounts[0] = malloc(sizeof(int) * 2);
 
     int d = 0;
     for (; d < *depthPtr; d++){

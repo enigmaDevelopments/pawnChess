@@ -35,10 +35,10 @@ time: test
 
 test:
 	make all
-	$(TIME) comp/dcs 10
-	$(TIME) comp/dct 10
-	$(TIME) comp/bct 10
-	$(TIME) comp/bct 10
+	$(TIME) comp/dcs 8
+	$(TIME) comp/dct 8
+	$(TIME) comp/bct 8
+	$(TIME) comp/bct 8
 
 all:
 	make dcs

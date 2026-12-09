@@ -2,10 +2,16 @@
 #include "bfs.h"
 
 struct AiOut Ai (struct Board b, int depth){
-    struct Board* boards = malloc(sizeof(struct Board));
+    #ifdef GPUBFS
+        struct Board* boards;
+        cudaMalloc(&boards, sizeof(struct Board));
+        cudaMemcpy(&b, boards, sizeof(struct Board), cudaMemcpyHostToDevice);
+    #else
+        struct Board* boards = malloc(sizeof(struct Board));
+        boards[0] = b;
+    #endif
     int** moveCounts = malloc(sizeof(int*) * depth);
     int* moveCountsCount = malloc(sizeof(int) * (depth+1));
-    boards[0] = b;
     moveCountsCount[0] = 1;
     bool p1Turn = true;
     forwardPass(&boards, moveCounts, moveCountsCount, 1, &depth, p1Turn, MAXRAM);

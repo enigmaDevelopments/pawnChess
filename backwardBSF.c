@@ -21,11 +21,10 @@ int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount
             #pragma omp parallel for if (moveCountsCount[i] != 1) schedule(runtime)
             for (int j = 0;  j < moveCountsCount[i]; j++)
                 scores[j] = maximize(i, j, moveCounts, lastScores);
-        else{
+        else
             #pragma omp parallel for if (moveCountsCount[i] != 1) schedule(runtime)
             for (int j = 0;  j < moveCountsCount[i]; j++)
                 scores[j] = minimize(i,j, moveCounts, lastScores);
-        }
         #ifdef _OPENMP
             free(moveCounts[i]);
         #endif

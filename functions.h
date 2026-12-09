@@ -12,21 +12,21 @@
 static const int16_t weights[] = {1,2,3,10,15,25,50};
 
 
-static inline struct Moves getMovesP1(struct Board b){
+HD static inline struct Moves getMovesP1(struct Board b){
     struct Moves m;
     m.strightMoves = (b.p1 << 8) & ~b.p1 & ~b.p2;
     m.leftMoves =  (b.p1 << 9) & b.p2 & ~b.p1 & 0xFEFEFEFEFEFEFEFE;
     m.rightMoves = (b.p1 << 7) & b.p2 & ~b.p1 & 0x7F7F7F7F7F7F7F7F;
     return m;
 }
-static inline struct Moves getMovesP2(struct Board b){
+HD inline struct Moves getMovesP2(struct Board b){
     struct Moves m;
     m.strightMoves = (b.p2 >> 8) & ~b.p2 & ~b.p1;
     m.leftMoves = (b.p2 >> 7) & b.p1 & ~b.p2 & 0xFEFEFEFEFEFEFEFE;
     m.rightMoves = (b.p2 >> 9) & b.p1 & ~b.p2 & 0x7F7F7F7F7F7F7F7F;
     return m;
 }
-static inline int16_t getScoreHelper(struct Board b, uint64_t mask, uint64_t mask2){
+HD static inline int16_t getScoreHelper(struct Board b, uint64_t mask, uint64_t mask2){
     int16_t delta = 0;
     uint64_t p1 = b.p1 & mask;
     uint64_t p2 = b.p2 & mask;
@@ -50,7 +50,7 @@ static inline int16_t getScoreHelper(struct Board b, uint64_t mask, uint64_t mas
         delta += weights[p2Pos] - weights[p1Pos];
     return delta;
 }
-static inline int16_t getScore(struct Board b){
+HD static inline int16_t getScore(struct Board b){
     int16_t score = 0;
     uint64_t mask = 0x00000000000000FF;
     #pragma unroll
@@ -68,13 +68,13 @@ static inline int16_t getScore(struct Board b){
         score += getScoreHelper(b, mask, mask2);
     return score;
 }
-static inline bool p1Win(struct Board b){
+HD static inline bool p1Win(struct Board b){
     return b.p1 & 0xFF00000000000000 || !b.p2;
 }
-static inline bool p2Win(struct Board b){
+HD static inline bool p2Win(struct Board b){
     return b.p2 & 0x00000000000000FF || !b.p1;
 }
-static inline int16_t completeGetScore(struct Board b){
+HD static inline int16_t completeGetScore(struct Board b){
     if (p2Win(b))
         return INT16_MIN;
     else if (p1Win(b))
