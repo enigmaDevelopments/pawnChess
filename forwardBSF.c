@@ -1,6 +1,4 @@
-#include "functions.h"
 #include "bfs.h"
-#include "forwardBFS.h"
 #ifdef _OPENMP
 #include <omp.h>
 #endif
@@ -47,11 +45,11 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
         if (p1Turn)
             #pragma omp parallel for if (numBoards != 1) schedule(runtime)
             for (int i = 0; i < numBoards; i++)
-                makeMovesP1(d, i, moves, boards, newBoards, moveCounts);
+                makeMovesP1(moves[i], boards[i], newBoards, moveCounts[d][i]);
         else
             #pragma omp parallel for if (numBoards != 1) schedule(runtime)
             for (int i = 0; i < numBoards; i++)
-               makeMovesP2(d, i, moves, boards, newBoards, moveCounts);
+               makeMovesP2(moves[i], boards[i], newBoards, moveCounts[d][i]);
 
         free(moves);
         numBoards = moveCountsCount[d+1];

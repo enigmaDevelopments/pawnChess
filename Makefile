@@ -12,11 +12,11 @@ dct: EXTRA = -fopenmp miniMaxDFS.c pawnsThreadedDFS.c dfs.h
 dct: OUT = comp/dct
 dct: build
 
-bcs: EXTRA = pawnsBFS.c bfs.h forwardBSF.c scoreBSF.c backwardBSF.c forwardBFS.h
+bcs: EXTRA = pawnsBFS.c bfs.h forwardBSF.c scoreBSF.c backwardBSF.c
 bcs: OUT = comp/bcs
 bcs: build
 
-bct: EXTRA = -fopenmp pawnsBFS.c bfs.h forwardBSF.c scoreBSF.c backwardBSF.c forwardBFS.h
+bct: EXTRA = -fopenmp pawnsBFS.c bfs.h forwardBSF.c scoreBSF.c backwardBSF.c
 bct: OUT = comp/bct
 bct: build
 

@@ -71,6 +71,15 @@ static inline bool p1Win(struct Board b){
 static inline bool p2Win(struct Board b){
     return b.p2 & 0x00000000000000FF || !b.p1;
 }
+static inline int16_t completeGetScore(struct Board b){
+    if (p2Win(b))
+        return INT16_MIN;
+    else if (p1Win(b))
+        return INT16_MAX;
+    else
+        return getScore(b);
+
+}
 
 
 struct AiOut Ai (struct Board b, int depth);
