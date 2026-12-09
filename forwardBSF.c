@@ -1,9 +1,10 @@
 #include "bfs.h"
 
 
-void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards,int depth, bool p1Turn){
+void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int depth, bool* p1TurnPtr, uint64_t maxSize){
     struct Board* boards = *boardsPtr;
     struct Moves* moves;
+    bool p1Turn = *p1TurnPtr;
     moveCounts[0] = malloc(sizeof(int) * 2);
 
     for (int d = 0; d < depth; d++){
@@ -30,8 +31,12 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
                     moveCounts[d][i+1] = prefix;   
                 }
         }
-
-        moveCountsCount[d+1] = moveCounts[d][numBoards];
+        {
+            int size = moveCounts[d][numBoards];
+            moveCountsCount[d+1] = size;
+            if (maxSize < size)
+                break;
+        }
         struct Board* newBoards = malloc(sizeof(struct Board) * moveCountsCount[d+1]);
         #ifdef _OPENMP
             if (numBoards < 1024 * (omp_get_num_threads()+2))
@@ -54,5 +59,7 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
         free(boards);
         boards = newBoards;
     }
+    *p1TurnPtr = p1Turn;
     *boardsPtr = boards;
+    printf("%b", p1Turn);
 }

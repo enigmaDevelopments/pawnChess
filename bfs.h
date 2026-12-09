@@ -1,8 +1,12 @@
+#ifndef BFS
+#define BFS
 #include "functions.h"
 
-void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int depth, bool p1Turn);
+void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int depth, bool* p1TurnPtr, uint64_t maxSize);
 int16_t* scorePass(struct Board* boards, int numBoards);
 int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount, int depth, bool p1Turn);
+
+#define MAXRAM 16000000000ull / 20ull
 
 static inline int getMoveCounts(int i,struct Moves* moves, struct Board* boards, struct Moves (*operation)(struct Board)){
     int count;
@@ -106,10 +110,13 @@ static inline int16_t maximize(int i, int j, int** moveCounts, int16_t* lastScor
 }
 static inline int16_t minimize(int i, int j, int** moveCounts,  int16_t* lastScores){
     int16_t localMin = INT16_MAX;
+    #ifdef CPU
         #pragma omp simd reduction(min:localMin)
+    #endif
     for (int k = moveCounts[i][j]; k < moveCounts[i][j+1]; k++){
         if (lastScores[k] < localMin)
             localMin = lastScores[k];
     }
     return localMin;
 }
+#endif
