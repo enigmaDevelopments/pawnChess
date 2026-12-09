@@ -30,6 +30,21 @@ bct: FLAGS = -O3 -fopenmp
 bct: OUT = comp/bct
 bct: build
 
+bct: CC = gcc
+bct: SOURCES = main.c pawnsBFS.c forwardBSF.c scoreBSF.c backwardBSF.c
+bct: HEADER = functions.h structs.h bfs.h 
+bct: EXTRA = $(HEADER)
+bct: FLAGS = -O3 -fopenmp
+bct: OUT = comp/bct
+bct: build
+
+bg: CC = nvcc
+bg: SOURCES = main.c pawnsBFS.c forwardBSF.cu scoreBSF.cu backwardBSF.cu
+bg: HEADER = functions.h structs.h bfs.h
+bg: FLAGS = -O3 -Xcompiler -O3
+bg: OUT = comp/bg
+bg: build
+
 time: TIME = time
 time: test
 
