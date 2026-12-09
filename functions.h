@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <math.h>
 #include "structs.h"
-#include <cuda_runtime.h>
 #ifdef _OPENMP
 #include <omp.h>
 #endif

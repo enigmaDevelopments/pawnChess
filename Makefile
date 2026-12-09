@@ -41,7 +41,7 @@ bct: build
 bg: CC = nvcc
 bg: SOURCES = main.c pawnsBFS.c forwardBSF.cu scoreBSF.cu backwardBSF.cu
 bg: HEADER = functions.h structs.h bfs.h
-bg: FLAGS = -O3 -Xcompiler -O3 -DGPUBFS -arch=native
+bg: FLAGS = -O3 -Xcompiler -O3 -DGPUBFS -DNVCC -arch=native
 bg: OUT = comp/bg
 bg: build
 

@@ -16,11 +16,12 @@ struct AiOut
     uint16_t score;
     uint_fast8_t move;
 };
-#ifdef __CUDACC__
+#ifdef __NVCC__
     #define HD __host__ __device__
     #define BLOCK 256
     #define GETIDX int idx = blockIdx.x * BLOCK + threadIdx.x; if (n<idx) return;
     #define GETBLOCKS int blocks = (numBoards + BLOCK - 1) / BLOCK; 
+    #include <cuda_runtime.h>
 #else
     #define HD 
 #endif
