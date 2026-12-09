@@ -8,10 +8,9 @@ struct AiOut Ai (struct Board b, int depth){
     boards[0] = b;
     moveCountsCount[0] = 1;
     bool p1Turn = true;
-    forwardPass(&boards, moveCounts, moveCountsCount, 1,  depth, &p1Turn, MAXRAM);
-    printf("%b", !((depth) & 1));
+    forwardPass(&boards, moveCounts, moveCountsCount, 1, &depth, p1Turn, MAXRAM);
     int16_t* scores = scorePass(boards, moveCountsCount[depth]);
-    int16_t bestScore = backwardPass(&scores, moveCounts, moveCountsCount, depth, p1Turn);
+    int16_t bestScore = backwardPass(&scores, moveCounts, moveCountsCount, depth, !((depth) & 1));
 
     int* bestMoves = malloc(sizeof(int) * moveCountsCount[1]);
     int bestMoveCount = 0;

@@ -1,13 +1,13 @@
 #include "bfs.h"
 
 
-void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int depth, bool* p1TurnPtr, uint64_t maxSize){
+void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int* depthPtr, bool p1Turn, uint64_t maxSize){
     struct Board* boards = *boardsPtr;
     struct Moves* moves;
-    bool p1Turn = *p1TurnPtr;
     moveCounts[0] = malloc(sizeof(int) * 2);
 
-    for (int d = 0; d < depth; d++){
+    int d = 0;
+    for (; d < *depthPtr; d++){
         moves = (struct Moves*) malloc(sizeof(struct Moves) * numBoards);
         moveCounts[d] = malloc(sizeof(int) * (numBoards+1));
         {
@@ -59,7 +59,6 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
         free(boards);
         boards = newBoards;
     }
-    *p1TurnPtr = p1Turn;
     *boardsPtr = boards;
-    printf("%b", p1Turn);
+    *depthPtr = d;
 }
