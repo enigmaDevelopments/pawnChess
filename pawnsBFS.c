@@ -4,8 +4,8 @@
 struct AiOut Ai (struct Board b, int depth){
     #ifdef GPUBFS
         struct Board* boards;
-        cudaMalloc(&boards, sizeof(struct Board));
-        cudaMemcpy(&b, boards, sizeof(struct Board), cudaMemcpyHostToDevice);
+        cudaMalloc((void**)&boards, sizeof(struct Board));
+        cudaMemcpy(boards, &b, sizeof(struct Board), cudaMemcpyHostToDevice);
     #else
         struct Board* boards = malloc(sizeof(struct Board));
         boards[0] = b;
@@ -34,7 +34,11 @@ struct AiOut Ai (struct Board b, int depth){
             *move ^= j;
             if (chosen-- == 0) {
                 struct AiOut out = {scores[0],pos * 3 + i};
-                free(boards);
+                #ifdef GPUBFS
+                    cudaFree(boards);
+                #else
+                    free(boards);
+                #endif
                 free(moveCountsCount);
                 free(bestMoves);
                 free(scores);

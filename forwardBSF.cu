@@ -8,15 +8,11 @@ __global__ void moveCountsKernalP1(struct Moves* moves, struct Board* boards, in
         moveCountsD[0] = 0;
     moveCountsD[idx+1] = getMoveCounts(idx, moves, boards, getMovesP1);
 }
-__global__ void moveCountsKernalP1(struct Moves* moves, struct Board* boards, int* moveCountsD, int n){
+__global__ void moveCountsKernalP2(struct Moves* moves, struct Board* boards, int* moveCountsD, int n){
     GETIDX
     if (idx == 0)
         moveCountsD[0] = 0;
     moveCountsD[idx+1] = getMoveCounts(idx, moves, boards, getMovesP2);
-}
-__global__ void makeMovesKernalP1(struct Moves* moves, struct Board* boards,struct Board* newBoards, int* moveCountsD, int n){
-    GETIDX
-    makeMovesP1(moves[idx], boards[idx], newBoards, moveCountsD[idx]);
 }
 __global__ void makeMovesKernalP1(struct Moves* moves, struct Board* boards,struct Board* newBoards, int* moveCountsD, int n){
     GETIDX
@@ -34,8 +30,8 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
 
     int d = 0;
     for (; d < *depthPtr; d++){
-        cudaMalloc(moves, sizeof(struct Moves) * numBoards);
-        cudaMalloc(moveCounts[d], sizeof(int) * (numBoards+1));
+        cudaMalloc((void**)&moves, sizeof(struct Moves) * numBoards);
+        cudaMalloc((void**)&moveCounts[d], sizeof(int) * (numBoards+1));
         GETBLOCKS
         
         if (p1Turn)
@@ -43,15 +39,13 @@ void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,
         else
             moveCountsKernalP2<<<blocks, BLOCK>>>(moves, boards, moveCounts[d], numBoards);
 
-        thrust::inclusive_scan(thrust::cuda::par,moveCounts[d],moveCounts[d]+n+1,moveCountsD);
-        cudaMemcpy(&moveCountsCount[d+1], &moveCounts[d][numBoards], sizeof(int), cudaMemcpyDeviceToHost);
-        int size = moveCounts[d][numBoards];
+        thrust::inclusive_scan(thrust::cuda::par,moveCounts[d],moveCounts[d]+numBoards+1,moveCounts[d]);
+        cudaMemcpy(&moveCountsCount[d+1], moveCounts[d] + numBoards, sizeof(int), cudaMemcpyDeviceToHost);
         if (maxSize < moveCountsCount[d+1])
             break;
         struct Board* newBoards; 
-        cudaMalloc(newBoards, sizeof(struct Board) * moveCountsCount[d+1]);
+        cudaMalloc((void**)&newBoards, sizeof(struct Board) * moveCountsCount[d+1]);
 
-        int blocks = (n + BLOCK - 1) / BLOCK;
         if (p1Turn)
             makeMovesKernalP1<<<blocks, BLOCK>>>(moves, boards, newBoards, moveCounts[d], numBoards);
         else

@@ -17,24 +17,22 @@ int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount
 
     for (int i = depth-1; 0 <= i; i--){
         int numBoards = moveCountsCount[i];
-        cudaMalloc(scores, sizeof(int16_t) * numBoards);
+        cudaMalloc((void**)&scores, sizeof(int16_t) * numBoards);
         GETBLOCKS
         p1Turn = !p1Turn;
         if (p1Turn)
             maximizeKernal<<<blocks, BLOCK>>>(scores, lastScores, moveCounts[i], numBoards);
         else
             minimizeKernal<<<blocks, BLOCK>>>(scores, lastScores, moveCounts[i], numBoards);
-        if (i != 1)
-            free(moveCounts[i]);
+        cudaFree(moveCounts[i]);
         if (i != 0){
             cudaFree(lastScores);
             lastScores = scores;
         }
     }
-    *scoresPtr = malloc(moveCounts[1] * sizeof(int16_t));
-    cudaMemcpy(*scoresPtr, lastScores, moveCounts[1] * sizeof(int16_t), cudaMemcpyDeviceToHost);
+    *scoresPtr = (int16_t*)malloc(moveCountsCount[1] * sizeof(int16_t));
+    cudaMemcpy(*scoresPtr, lastScores, moveCountsCount[1] * sizeof(int16_t), cudaMemcpyDeviceToHost);
     int16_t output;
-    free(moveCounts[1])
     cudaMemcpy(&output, scores, sizeof(int16_t), cudaMemcpyDeviceToHost);
     cudaFree(scores);
     return output;

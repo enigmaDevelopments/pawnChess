@@ -30,11 +30,13 @@ struct AiOut
     #define CTZ(a) (__ffsll(a)-1)
     #define GPU
     #undef CPU
+    #define CONST __constant__
 #else
     #define POPCOUNT(a) (__builtin_popcountll(a))
     #define CLZ(a) (__builtin_clzll(a))
     #define CTZ(a) (__builtin_ctzll(a))
     #undef GPU
     #define CPU
+    #define CONST const
 #endif
 #endif

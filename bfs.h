@@ -2,9 +2,15 @@
 #define BFS
 #include "functions.h"
 
-void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int* depthPtr, bool p1Turn, int maxSize);
-int16_t* scorePass(struct Board* boards, int numBoards);
-int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount, int depth, bool p1Turn);
+#ifdef __cplusplus
+extern "C" {
+#endif
+    void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards, int* depthPtr, bool p1Turn, int maxSize);
+    int16_t* scorePass(struct Board* boards, int numBoards);
+    int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount, int depth, bool p1Turn);
+#ifdef __cplusplus
+}
+#endif
 #define MAXRAM (10000000000 / 20)
 
 HD static inline int getMoveCounts(int i,struct Moves* moves, struct Board* boards, struct Moves (*operation)(struct Board)){

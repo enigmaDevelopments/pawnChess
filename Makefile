@@ -41,7 +41,7 @@ bct: build
 bg: CC = nvcc
 bg: SOURCES = main.c pawnsBFS.c forwardBSF.cu scoreBSF.cu backwardBSF.cu
 bg: HEADER = functions.h structs.h bfs.h
-bg: FLAGS = -O3 -Xcompiler -O3
+bg: FLAGS = -O3 -Xcompiler -O3 -DGPUBFS -arch=native
 bg: OUT = comp/bg
 bg: build
 
@@ -54,12 +54,14 @@ test:
 	$(TIME) comp/dct 8
 	$(TIME) comp/bct 8
 	$(TIME) comp/bct 8
+	$(TIME) comp/bg
 
 all:
 	make dcs
 	make dct
 	make bcs
 	make bct
+	make bg
 
 build $(SOURCES) $(HEADER):
 	mkdir -p comp

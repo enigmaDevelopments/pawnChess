@@ -4,12 +4,13 @@
 #include <stdlib.h>
 #include <math.h>
 #include "structs.h"
+#include <cuda_runtime.h>
 #ifdef _OPENMP
 #include <omp.h>
 #endif
 
 
-static const int16_t weights[] = {1,2,3,10,15,25,50};
+static CONST int16_t weights[] = {1,2,3,10,15,25,50};
 
 
 HD static inline struct Moves getMovesP1(struct Board b){
