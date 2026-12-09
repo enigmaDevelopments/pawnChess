@@ -1,8 +1,5 @@
 #include "functions.h"
 #include "bfs.h"
-#ifdef _OPENMP
-#include <omp.h>
-#endif
 
 int16_t* scorePass(struct Board* boards, int numBoards){
     int16_t* scores = malloc(sizeof(int16_t) * numBoards);

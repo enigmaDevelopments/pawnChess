@@ -93,3 +93,23 @@ static inline void makeMovesP2(struct Moves moves, struct Board board, struct Bo
         }
     }
 }
+
+static inline int16_t maximize(int i, int j, int** moveCounts, int16_t* lastScores){
+    int16_t localMax = INT16_MIN;
+    #ifdef CPU
+        #pragma omp simd reduction(max:localMax)
+    #endif
+    for (int k = moveCounts[i][j]; k < moveCounts[i][j+1]; k++)
+        if (localMax < lastScores[k])
+            localMax = lastScores[k];
+    return localMax;
+}
+static inline int16_t minimize(int i, int j, int** moveCounts,  int16_t* lastScores){
+    int16_t localMin = INT16_MAX;
+        #pragma omp simd reduction(min:localMin)
+    for (int k = moveCounts[i][j]; k < moveCounts[i][j+1]; k++){
+        if (lastScores[k] < localMin)
+            localMin = lastScores[k];
+    }
+    return localMin;
+}

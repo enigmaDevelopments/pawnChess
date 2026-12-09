@@ -1,6 +1,5 @@
 #include "functions.h"
 #include "dfs.h"
-#include <omp.h>
 
 
 struct AiOut Ai (struct Board b, int depth){

@@ -4,6 +4,9 @@
 #include <stdlib.h>
 #include <math.h>
 #include "structs.h"
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 
 static const int16_t weights[] = {1,2,3,10,15,25,50};

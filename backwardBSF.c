@@ -1,8 +1,5 @@
 #include "functions.h"
 #include "bfs.h"
-#ifdef _OPENMP
-#include <omp.h>
-#endif
 
 int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount, int depth, bool p1Turn){
     int16_t* lastScores = *scoresPtr;
@@ -20,29 +17,14 @@ int16_t backwardPass(int16_t** scoresPtr, int** moveCounts, int* moveCountsCount
         #else
             scores = (int16_t*) moveCounts[i];
         #endif
-        if (p1Turn){
+        if (p1Turn)
             #pragma omp parallel for if (moveCountsCount[i] != 1) schedule(runtime)
-            for (int j = 0;  j < moveCountsCount[i]; j++){
-                int16_t localMax= INT16_MIN;
-                #pragma omp simd reduction(max:localMax)
-                for (int k = moveCounts[i][j]; k < moveCounts[i][j+1]; k++){
-                    if (localMax < lastScores[k])
-                        localMax = lastScores[k];
-                }
-                scores[j] = localMax;
-            }
-        }
+            for (int j = 0;  j < moveCountsCount[i]; j++)
+                scores[j] = maximize(i, j, moveCounts, lastScores);
         else{
             #pragma omp parallel for if (moveCountsCount[i] != 1) schedule(runtime)
-            for (int j = 0;  j < moveCountsCount[i]; j++){
-                int16_t localMin = INT16_MAX;
-                #pragma omp simd reduction(min:localMin)
-                for (int k = moveCounts[i][j]; k < moveCounts[i][j+1]; k++){
-                    if (lastScores[k] < localMin)
-                        localMin = lastScores[k];
-                }
-                scores[j] = localMin;
-            }
+            for (int j = 0;  j < moveCountsCount[i]; j++)
+                scores[j] = minimize(i,j, moveCounts, lastScores);
         }
         #ifdef _OPENMP
             free(moveCounts[i]);

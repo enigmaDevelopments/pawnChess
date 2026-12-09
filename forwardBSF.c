@@ -1,7 +1,4 @@
 #include "bfs.h"
-#ifdef _OPENMP
-#include <omp.h>
-#endif
 
 
 void forwardPass(struct Board** boardsPtr,int** moveCounts,int* moveCountsCount,int numBoards,int depth, bool p1Turn){
