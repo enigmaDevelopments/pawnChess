@@ -19,7 +19,9 @@ struct AiOut
 #ifdef __NVCC__
     #define HD __host__ __device__
     #define BLOCK 256
-    #define GETIDX int idx = blockIdx.x * BLOCK + threadIdx.x; if (n<idx) return;
+    #define INDEX int idx = blockIdx.x * BLOCK + threadIdx.x;
+    #define CHECKBOUNDS if (n<idx) return;
+    #define GETIDX INDEX CHECKBOUNDS
     #define GETBLOCKS int blocks = (numBoards + BLOCK - 1) / BLOCK; 
     #include <cuda_runtime.h>
 #else

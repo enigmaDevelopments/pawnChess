@@ -31,7 +31,7 @@ int16_t miniMax (struct Board b, int16_t alpha, int16_t beta, int depth, bool p1
             }
         }
     } else {
-        if (p2Win(b)) 
+        if (p1Win(b)) 
             return INT16_MAX;
         if (depth == 0) 
             return getScore(b);
