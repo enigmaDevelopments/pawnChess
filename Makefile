@@ -37,6 +37,13 @@ bg: FLAGS = -O3 -Xcompiler -O3 -DGPUBFS -DNVCC -arch=native
 bg: OUT = comp/bg
 bg: build
 
+dgc: CC = nvcc
+dgc: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.cu backwardBSF.c
+dgc: HEADER = functions.h structs.h bfs.h
+dgc: FLAGS = -O3 -Xcompiler -O3 -Xcompiler -fopenmp -DNVCC -arch=native
+dgc: OUT = comp/dgc
+dgc: build
+
 time: TIME = time
 time: test
 

@@ -6,11 +6,34 @@ struct State{
     int16_t alpha;
     int16_t beta;
     int16_t score;
-}
+};
 __device__ int globalIdx = 0;
 #define BACKPROP(s) {d--;returnScore = (s); continue;}
-#define UPDATESCORE(s, sn,a, b, p1){if(p1){if((s)<(sn)){(s) = (sn); if ((a)<(s)){(a) = (s); if((b)<=(a)){BACKPROP((a))}}}}else{if((sn)<(s)){(s) = (sn); if ((s)<(b)){(b) = (s); if((b)<=(a)){BACKPROP((b))}}}}}
-__global__ void miniMaxKernal(struct Board* in, int16_t Board* out, struct State* s, int depth, bool p1turn, int n){
+#define UPDATESCORE(s, sn,a, b, p1) {\
+    if(p1){\
+        if((s)<(sn)){\
+            (s) = (sn);\
+                if ((a)<(s)){\
+                    (a) = (s);\
+                    if((b)<=(a)){\
+                        BACKPROP((a))\
+                    }\
+                }\
+            }\
+        }\
+        else{\
+            if((sn)<(s)){\
+                (s) = (sn);\
+                if ((s)<(b)){\
+                    (b) = (s);\
+                        if((b)<=(a)){\
+                            BACKPROP((b))\
+                        }\
+                    }\
+                }\
+            }\
+        }
+__global__ void miniMaxKernal(struct Board* in, int16_t* out, struct State* s, int depth, bool p1Turn, int n){
     INDEX
     int stateIdx = idx * depth;
     while (true)
@@ -19,41 +42,41 @@ __global__ void miniMaxKernal(struct Board* in, int16_t Board* out, struct State
         int d = 0;
         bool p1 = p1Turn;
         for (int i = 0; i < depth; i++){
-            s[stateIdx + i] = (struct State){(struct Board){0,0}(struct Moves m{UINT64_MAX,UINT64_MAX,UINT64_MAX}),INT16_MIN,INT16_MAX,p1?INT16_MIN:INT16_MAX}; 
+            s[stateIdx + i] = (struct State){(struct Board){0,0},(struct Moves){UINT64_MAX,UINT64_MAX,UINT64_MAX},INT16_MIN,INT16_MAX,p1?INT16_MIN:INT16_MAX}; 
             p1 = !p1; 
         }
-        s[stateIdx].b = in[idx]
+        s[stateIdx].b = in[idx];
         p1 = p1Turn;
         int16_t returnScore; 
         while (0<=d){
-            if (p1Win(b))
+            if (p1Win(s[stateIdx].b))
                 BACKPROP(INT16_MIN)
-            if (p2Win(b))
+            if (p2Win(s[stateIdx].b))
                 BACKPROP(INT16_MAX)
             if (s[stateIdx + d].m.strightMoves == UINT64_MAX){
                 struct Moves m;
                 if(p1)
-                    m = getMovesP1(b);
+                    m = getMovesP1(s[stateIdx].b);
                 else
-                    m = getMovesP2(b);
+                    m = getMovesP2(s[stateIdx].b);
                 if(!(m.strightMoves | m.leftMoves | m.rightMoves))
                     BACKPROP(0)
             }
             else
-                UPDATESCORE
-            if (depth <= d)(
-                int16_t newScore = getScore([stateIdx + d].b);
+                UPDATESCORE(s[stateIdx+d].score, returnScore, s[stateIdx+d].alpha,s[stateIdx+d].beta, p1)
+            if (depth <= d){
+                int16_t newScore = getScore(s[stateIdx + d].b);
                 BACKPROP(newScore)
-            )
-            for (uint_fast8_t = 0; i<3; i++){
+            }
+            for (uint_fast8_t i = 0; i<3; i++){
                 uint64_t *move = (uint64_t *)&s[stateIdx + d].m+i;
                 if (move){
                     long long j = 1ULL << CTZ(*move);
                     *move ^= j;
                     if (p1)
-                        s[stateIdx + ++d].m = p1Move(i, j, s[stateIdx + d].b);
+                        s[stateIdx + ++d].b = p1Move(i, j, s[stateIdx + d].b);
                     else
-                        s[stateIdx + ++d].m = p2Move(i, j, s[stateIdx + d].b);
+                        s[stateIdx + ++d].b = p2Move(i, j, s[stateIdx + d].b);
                     continue;
                 }
             } 
@@ -68,18 +91,20 @@ int16_t* scorePass(struct Board* boards, int numBoards, int depth, int p1Turn){
     int smCount;
     cudaDeviceGetAttribute(&smCount, cudaDevAttrMultiProcessorCount, device);
     int activeBlocksPerSM;
-    cudaOccupancyMaxActiveBlocksPerMultiprocessor(&activeBlocksPerSM, kernel, threadsPerBlock, dynamicSharedMemBytes);
+    cudaOccupancyMaxActiveBlocksPerMultiprocessor(&activeBlocksPerSM, miniMaxKernal, BLOCK, 0);
 
-    waveSize = activeBlocksPerSM * smCount;
-    int bolcks = waveSize/BLOCK;
-    int initalValue = waveSize*(BLOCK+1);
+    int waveSize = activeBlocksPerSM * smCount;
+    int blocks = waveSize/BLOCK;
+    int threads = waveSize*(BLOCK+1);
     struct Board* input;
-    uint16_t* output;
+    int16_t* output;
+    State* buffer;
     cudaMalloc((void**)&input, sizeof(struct Board)*numBoards);
-    cudaMalloc((void**)&output, sizeof(uint16_t)*numBoards);
+    cudaMalloc((void**)&output, sizeof(uint16_t)*threads);
+    cudaMalloc((void**)&buffer, sizeof(buffer)*numBoards);
     cudaMemcpy(input, &boards, sizeof(struct Board)*numBoards, cudaMemcpyHostToDevice);
-    cudaMemcpyToSymbol(globalCounter, &initialValue, sizeof(int));
-    miniMaxKernal<<<blocks, BLOCK>>>(input, output, depth, p1Turn, numBoards);
-    uint16_t* out = malloc(sizeof(uint16_t)*);
-    return out
+    cudaMemcpyToSymbol(globalIdx, &threads, sizeof(int));
+    miniMaxKernal<<<blocks, BLOCK>>>(input, output, buffer, depth, p1Turn, numBoards);
+    int16_t* out = (int16_t*)malloc(sizeof(uint16_t)*numBoards);
+    return out;
 }

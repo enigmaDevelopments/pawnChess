@@ -2,7 +2,7 @@
 #include "bfs.h"
 
 struct AiOut Ai (struct Board b, int depth){
-    int ogDepth = d;
+    int ogDepth = depth;
     #ifdef GPUBFS
         struct Board* boards;
         cudaMalloc((void**)&boards, sizeof(struct Board));
