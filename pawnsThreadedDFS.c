@@ -28,31 +28,14 @@ struct AiOut Ai (struct Board b, int depth){
 
     #pragma omp parallel for schedule(static,1)
     for (short i = 0; i < boardCount; i++){
-        int16_t newscore = INT16_MIN;
-        short moveType;
-        if (i < indexes[0]){
+        uint_fast8_t moveType;
+        if (i < indexes[0])
             moveType = 0;
-            uint64_t newP1 = b.p1 | boards[i];
-            newP1 ^= boards[i] >> 8;
-            struct Board newBoard = {newP1, b.p2};
-            newscore = miniMax(newBoard, INT16_MIN, INT16_MAX, depth - 1, false);
-        }
-        else if (i < indexes[1]){
+        else if (i < indexes[1])
             moveType = 1;
-            uint64_t newP1 = b.p1 | boards[i];
-            newP1 ^= boards[i] >> 9;
-            uint64_t newP2 = b.p2 ^ boards[i];
-            struct Board newBoard = {newP1, newP2};
-            newscore = miniMax(newBoard, INT16_MIN, INT16_MAX, depth - 1, false);
-        }
-        else {
+        else
             moveType = 2;
-            uint64_t newP1 = b.p1 | boards[i];
-            newP1 ^= boards[i] >> 7;
-            uint64_t newP2 = b.p2 ^ boards[i];
-            struct Board newBoard = {newP1, newP2};
-            newscore = miniMax(newBoard, INT16_MIN, INT16_MAX, depth - 1, false);
-        }
+        int16_t newscore = miniMax(p1Move(moveType, boards[i], b), INT16_MIN, INT16_MAX, depth - 1, false);
         
         #pragma omp critical
         {

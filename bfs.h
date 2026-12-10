@@ -40,28 +40,12 @@ HD static inline void makeMovesP1(struct Moves moves, struct Board board, struct
 
     int offset = 0;
     #pragma unroll
-    for (short j = 0; j < 3; j++){
+    for (uint_fast8_t j = 0; j < 3; j++){
         uint64_t *move = (uint64_t *)&moves + j;
         while (*move){
             long long k = 1ULL << CTZ(*move);
             *move ^= k;
-            if (j == 0){
-                uint64_t newP1 = board.p1 | k;
-                newP1 ^= k >> 8;
-                newBoards[moveCount + offset++] = (struct Board){newP1, board.p2};
-            }
-            else if (j == 1){
-                uint64_t newP1 = board.p1 | k;
-                newP1 ^= k >> 9;
-                uint64_t newP2 = board.p2 ^ k;
-                newBoards[moveCount + offset++] = (struct Board){newP1, newP2};
-            }
-            else if (j == 2){
-                uint64_t newP1 = board.p1 | k;
-                newP1 ^= k >> 7;
-                uint64_t newP2 = board.p2 ^ k;
-                newBoards[moveCount + offset++] = (struct Board){newP1, newP2};
-            }
+            newBoards[moveCount + offset++] = p1Move(j, k, board);
         }
     }
 }
@@ -79,26 +63,12 @@ HD static inline void makeMovesP2(struct Moves moves, struct Board board, struct
     }
     int offset = 0;
     #pragma unroll
-    for (short j = 0; j < 3; j++){
+    for (uint_fast8_t j = 0; j < 3; j++){
         uint64_t *move = (uint64_t *)&moves + j;
         while (*move){
             long long k = 1ULL << CTZ(*move);
             *move ^= k;
-            uint64_t newP2 = board.p2 | k;
-            if (j == 0){
-                newP2 ^= k << 8;
-                newBoards[moveCount + offset++] = (struct Board){board.p1, newP2};
-            }
-            else if (j == 1){
-                newP2 ^= k << 7;
-                uint64_t newP1 = board.p1 ^ k;
-                newBoards[moveCount + offset++] = (struct Board){newP1, newP2};
-            }
-            else if (j == 2){
-                newP2 ^= k << 9;
-                uint64_t newP1 = board.p1 ^ k;
-                newBoards[moveCount + offset++] = (struct Board){newP1, newP2};
-            }
+            newBoards[moveCount + offset++] = p2Move(j, k, board);
         }
     }
 }

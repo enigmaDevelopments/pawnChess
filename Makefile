@@ -16,7 +16,7 @@ dct: build
 
 bcs: CC = gcc
 bcs: SOURCES = main.c pawnsBFS.c forwardBSF.c scoreBSF.c backwardBSF.c
-bcs: HEADER = functions.h structs.h bfs.h 
+bcs: HEADER = functions.h structs.h bfs.h
 bcs: EXTRA = $(HEADER)
 bcs: FLAGS = -O3
 bcs: OUT = comp/bcs
@@ -24,15 +24,7 @@ bcs: build
 
 bct: CC = gcc
 bct: SOURCES = main.c pawnsBFS.c forwardBSF.c scoreBSF.c backwardBSF.c
-bct: HEADER = functions.h structs.h bfs.h 
-bct: EXTRA = $(HEADER)
-bct: FLAGS = -O3 -fopenmp
-bct: OUT = comp/bct
-bct: build
-
-bct: CC = gcc
-bct: SOURCES = main.c pawnsBFS.c forwardBSF.c scoreBSF.c backwardBSF.c
-bct: HEADER = functions.h structs.h bfs.h 
+bct: HEADER = functions.h structs.h bfs.h
 bct: EXTRA = $(HEADER)
 bct: FLAGS = -O3 -fopenmp
 bct: OUT = comp/bct
@@ -54,7 +46,7 @@ test:
 	$(TIME) comp/dct 8
 	$(TIME) comp/bct 8
 	$(TIME) comp/bct 8
-	$(TIME) comp/bg
+	$(TIME) comp/bg  8
 
 all:
 	make dcs

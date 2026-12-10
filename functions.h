@@ -84,6 +84,16 @@ HD static inline int16_t completeGetScore(struct Board b){
 
 }
 
+HD static inline struct Board p1Move(uint_fast8_t moveType, uint64_t k, struct Board board){
+    uint64_t newP1 = board.p1 | k;
+    newP1 ^= k >> ((moveType==0)?8:((moveType == 1)?9:7));
+    return (struct Board){newP1, board.p2 & ~k};
+}
+HD static inline struct Board p2Move(uint_fast8_t moveType, uint64_t k, struct Board board ){
+    uint64_t newP2 = board.p2 | k;
+    newP2 ^= k << ((moveType==0)?8:((moveType == 1)?7:9));
+    return (struct Board){board.p1 & ~k, newP2};
+}
 
 struct AiOut Ai (struct Board b, int depth);
 
