@@ -18,7 +18,7 @@ bcs: CC = gcc
 bcs: SOURCES = main.c pawnsBFS.c forwardBSF.c scoreBSF.c backwardBSF.c
 bcs: HEADER = functions.h structs.h bfs.h
 bcs: EXTRA = $(HEADER)
-bcs: FLAGS = -O3
+bcs: FLAGS = -O3 -DMAXRAM=10000000000 -DMAXVRAM=60000000000
 bcs: OUT = comp/bcs
 bcs: build
 
@@ -33,21 +33,21 @@ bct: build
 bg: CC = nvcc
 bg: SOURCES = main.c pawnsBFS.c forwardBSF.cu scoreBSF.cu backwardBSF.cu
 bg: HEADER = functions.h structs.h bfs.h
-bg: FLAGS = -O3 -Xcompiler -O3 -DGPUBFS -DNVCC -arch=native
+bg: FLAGS = -O3 -Xcompiler -O3 -DGPUBFS -DNVCC -arch=native -DMAXRAM=10000000000 -DMAXVRAM=60000000000
 bg: OUT = comp/bg
 bg: build
 
 dgcs: CC = nvcc
 dgcs: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.cu backwardBSF.c
 dgcs: HEADER = functions.h structs.h bfs.h
-dgcs: FLAGS = -O3 -Xcompiler -O3 -DNVCC -arch=native -DMAXRAM=800000/20
+dgcs: FLAGS = -O3 -Xcompiler -O3 -DNVCC -arch=native -DMAXRAM=10000000000 -DMAXVRAM=60000000000 -DGETVALUES=1000000
 dgcs: OUT = comp/dgcs
 dgcs: build
 
 dgct: CC = nvcc
 dgct: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.cu backwardBSF.c
 dgct: HEADER = functions.h structs.h bfs.h
-dgct: FLAGS = -O3 -Xcompiler -O3 -Xcompiler -fopenmp -DNVCC -arch=native -DMAXRAM=800000/20
+dgct: FLAGS = -O3 -Xcompiler -O3 -Xcompiler -fopenmp -DNVCC -arch=native -DMAXRAM=10000000000 -DMAXVRAM=60000000000 -DGETVALUES=1000000
 dgct: OUT = comp/dgct
 dgct: build
 

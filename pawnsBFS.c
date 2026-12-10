@@ -15,7 +15,7 @@ struct AiOut Ai (struct Board b, int depth){
     int* moveCountsCount = malloc(sizeof(int) * (depth+1));
     moveCountsCount[0] = 1;
     bool p1Turn = true;
-    forwardPass(&boards, moveCounts, moveCountsCount, 1, &depth, p1Turn, MAXRAM);
+    forwardPass(&boards, moveCounts, moveCountsCount, 1, &depth, p1Turn, MAXITEMS);
     int16_t* scores = scorePass(boards, moveCountsCount[depth], ogDepth - depth, !((depth) & 1));
     int16_t bestScore = backwardPass(&scores, moveCounts, moveCountsCount, depth, !((depth) & 1));
 

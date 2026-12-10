@@ -11,7 +11,19 @@ extern "C" {
 #ifdef __cplusplus
 }
 #endif
-#define MAXRAM (10000000000 / 20)
+
+#ifndef MAXRAM
+#define MAXRAM UINT64_MAX
+#endif
+#ifndef MAXVRAM
+#define MAXVRAM UINT64_MAX
+#endif
+#ifndef GETVALUES
+#define GETVALUES UINT64_MAX
+#endif
+#define MIN2(a, b) (((a) < (b)) ? (a) : (b))
+#define MIN3(a, b, c) MIN2(MIN2((a), (b)), (c))
+#define MAXITEMS MIN3(MAXRAM/20,MAXVRAM/20,GETVALUES)
 
 HD static inline int getMoveCounts(int i,struct Moves* moves, struct Board* boards, struct Moves (*operation)(struct Board)){
     int count;
