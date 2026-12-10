@@ -2,6 +2,7 @@
 #include "bfs.h"
 
 struct AiOut Ai (struct Board b, int depth){
+    int ogDepth = d;
     #ifdef GPUBFS
         struct Board* boards;
         cudaMalloc((void**)&boards, sizeof(struct Board));
@@ -15,7 +16,7 @@ struct AiOut Ai (struct Board b, int depth){
     moveCountsCount[0] = 1;
     bool p1Turn = true;
     forwardPass(&boards, moveCounts, moveCountsCount, 1, &depth, p1Turn, MAXRAM);
-    int16_t* scores = scorePass(boards, moveCountsCount[depth]);
+    int16_t* scores = scorePass(boards, moveCountsCount[depth], ogDepth - depth, !((depth) & 1));
     int16_t bestScore = backwardPass(&scores, moveCounts, moveCountsCount, depth, !((depth) & 1));
 
     int* bestMoves = malloc(sizeof(int) * moveCountsCount[1]);

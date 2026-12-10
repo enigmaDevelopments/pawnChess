@@ -5,7 +5,7 @@ __global__ void getScoresKernal(int16_t* scores, struct Board* boards, int n){
     scores[idx] = completeGetScore(boards[idx]);
 }
 
-int16_t* scorePass(struct Board* boards, int numBoards){
+int16_t* scorePass(struct Board* boards, int numBoards, int depth, int p1Turn){
     int16_t* scores;
     cudaMalloc((void**)&scores, sizeof(int16_t) * numBoards);
     GETBLOCKS
