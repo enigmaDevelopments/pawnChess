@@ -37,12 +37,19 @@ bg: FLAGS = -O3 -Xcompiler -O3 -DGPUBFS -DNVCC -arch=native
 bg: OUT = comp/bg
 bg: build
 
-dgc: CC = nvcc
-dgc: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.cu backwardBSF.c
-dgc: HEADER = functions.h structs.h bfs.h
-dgc: FLAGS = -O3 -Xcompiler -O3 -Xcompiler -fopenmp -DNVCC -arch=native
-dgc: OUT = comp/dgc
-dgc: build
+dgcs: CC = nvcc
+dgcs: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.cu backwardBSF.c
+dgcs: HEADER = functions.h structs.h bfs.h
+dgcs: FLAGS = -O3 -Xcompiler -O3 -DNVCC -arch=native -DMAXRAM=800000/20
+dgcs: OUT = comp/dgcs
+dgcs: build
+
+dgct: CC = nvcc
+dgct: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.cu backwardBSF.c
+dgct: HEADER = functions.h structs.h bfs.h
+dgct: FLAGS = -O3 -Xcompiler -O3 -Xcompiler -fopenmp -DNVCC -arch=native -DMAXRAM=800000/20
+dgct: OUT = comp/dgct
+dgct: build
 
 time: TIME = time
 time: test
@@ -54,6 +61,8 @@ test:
 	$(TIME) comp/bct 8
 	$(TIME) comp/bct 8
 	$(TIME) comp/bg  8
+	$(TIME) comp/dgcs 10
+	$(TIME) comp/dgct 10
 
 all:
 	make dcs
@@ -61,6 +70,8 @@ all:
 	make bcs
 	make bct
 	make bg
+	make dgcs
+	make dgct
 
 build $(SOURCES) $(HEADER):
 	mkdir -p comp

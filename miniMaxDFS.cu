@@ -1,4 +1,3 @@
-#include "functions.h"
 #include "bfs.h"
 struct State{
     struct Board b;
@@ -85,7 +84,7 @@ __global__ void miniMaxKernal(struct Board* in, int16_t* out, struct State* s, i
     }
 }
 
-int16_t* scorePass(struct Board* boards, int numBoards, int depth, int p1Turn){
+int16_t* scorePass(struct Board* boards, int numBoards, int depth, bool p1Turn){
     int device;
     cudaGetDevice(&device);
     int smCount;
@@ -100,11 +99,12 @@ int16_t* scorePass(struct Board* boards, int numBoards, int depth, int p1Turn){
     int16_t* output;
     State* buffer;
     cudaMalloc((void**)&input, sizeof(struct Board)*numBoards);
-    cudaMalloc((void**)&output, sizeof(uint16_t)*threads);
-    cudaMalloc((void**)&buffer, sizeof(buffer)*numBoards);
-    cudaMemcpy(input, &boards, sizeof(struct Board)*numBoards, cudaMemcpyHostToDevice);
+    cudaMalloc((void**)&output, sizeof(int16_t)*numBoards);
+    cudaMalloc((void**)&buffer, sizeof(struct State)*threads);
+    cudaMemcpy(input, boards, sizeof(struct Board)*numBoards, cudaMemcpyHostToDevice);
     cudaMemcpyToSymbol(globalIdx, &threads, sizeof(int));
     miniMaxKernal<<<blocks, BLOCK>>>(input, output, buffer, depth, p1Turn, numBoards);
-    int16_t* out = (int16_t*)malloc(sizeof(uint16_t)*numBoards);
+    int16_t* out = (int16_t*)malloc(sizeof(int16_t)*numBoards);
+    cudaMemcpy(output, out, sizeof(struct Board)*numBoards, cudaMemcpyDeviceToHost);
     return out;
 }
