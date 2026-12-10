@@ -20,7 +20,7 @@ struct AiOut
     #define HD __host__ __device__
     #define BLOCK 256
     #define INDEX int idx = blockIdx.x * BLOCK + threadIdx.x;
-    #define CHECKBOUNDS if (n<idx) return;
+    #define CHECKBOUNDS if (n<=idx) return;
     #define GETIDX INDEX CHECKBOUNDS
     #define GETBLOCKS int blocks = (numBoards + BLOCK - 1) / BLOCK; 
     #include <cuda_runtime.h>
