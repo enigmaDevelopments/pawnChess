@@ -17,6 +17,11 @@ struct AiOut Ai (struct Board b, int depth){
     bool p1Turn = true;
     forwardPass(&boards, moveCounts, moveCountsCount, 1, &depth, p1Turn, MAXITEMS);
     int16_t* scores = scorePass(boards, moveCountsCount[depth], ogDepth - depth, !((depth) & 1));
+    #ifdef GPUBFS
+        cudaFree(boards);
+    #else
+        free(boards);
+    #endif
     int16_t bestScore = backwardPass(&scores, moveCounts, moveCountsCount, depth, !((depth) & 1));
 
     int* bestMoves = malloc(sizeof(int) * moveCountsCount[1]);
@@ -34,12 +39,7 @@ struct AiOut Ai (struct Board b, int depth){
             long long j = 1ULL << pos;
             *move ^= j;
             if (chosen-- == 0) {
-                struct AiOut out = {scores[0],pos * 3 + i};
-                #ifdef GPUBFS
-                    cudaFree(boards);
-                #else
-                    free(boards);
-                #endif
+                struct AiOut out = {bestScore, pos * 3 + i};
                 free(moveCountsCount);
                 free(bestMoves);
                 free(scores);

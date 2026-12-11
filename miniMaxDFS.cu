@@ -109,14 +109,25 @@ int16_t* scorePass(struct Board* boards, int numBoards, int depth, bool p1Turn){
     CUDA_CHECK(cudaMalloc((void**)&input, sizeof(struct Board)*numBoards));
     CUDA_CHECK(cudaMalloc((void**)&output, sizeof(int16_t)*numBoards));
     CUDA_CHECK(cudaMalloc((void**)&buffer, sizeof(struct State)*threads*(depth+1)));
-    CUDA_CHECK(cudaMemcpy(input, boards, sizeof(struct Board)*numBoards, cudaMemcpyHostToDevice));
+    #ifndef GPUBFS
+        CUDA_CHECK(cudaMemcpy(input, boards, sizeof(struct Board)*numBoards, cudaMemcpyHostToDevice));
+    #else
+        input = boards;
+    #endif
     CUDA_CHECK(cudaMemcpyToSymbol(globalIdx, &threads, sizeof(int)));
     miniMaxKernal<<<blocks, BLOCK>>>(input, output, buffer, depth, p1Turn, numBoards);
-    int16_t* out = (int16_t*)malloc(sizeof(int16_t)*numBoards);
-    CUDA_CHECK(cudaDeviceSynchronize());
-    CUDA_CHECK(cudaMemcpy(out, output, sizeof(int16_t)*numBoards, cudaMemcpyDeviceToHost));
+    int16_t* out;
+    #ifndef GPUBFS
+        out = (int16_t*)malloc(sizeof(int16_t)*numBoards);
+        CUDA_CHECK(cudaDeviceSynchronize());
+        CUDA_CHECK(cudaMemcpy(out, output, sizeof(int16_t)*numBoards, cudaMemcpyDeviceToHost));
+        CUDA_CHECK(cudaFree(output));
+    #else
+        out = output;
+        CUDA_CHECK(cudaDeviceSynchronize());
+    #endif
     CUDA_CHECK(cudaFree(input));
     CUDA_CHECK(cudaFree(buffer));
-    CUDA_CHECK(cudaFree(output));
+    
     return out;
 }

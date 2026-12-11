@@ -13,13 +13,13 @@ extern "C" {
 #endif
 
 #ifndef MAXRAM
-#define MAXRAM UINT64_MAX
+#define MAXRAM INT32_MAX
 #endif
 #ifndef MAXVRAM
-#define MAXVRAM UINT64_MAX
+#define MAXVRAM INT32_MAX
 #endif
 #ifndef GETVALUES
-#define GETVALUES UINT64_MAX
+#define GETVALUES INT32_MAX
 #endif
 #define MIN2(a, b) (((a) < (b)) ? (a) : (b))
 #define MIN3(a, b, c) MIN2(MIN2((a), (b)), (c))
@@ -68,7 +68,7 @@ HD static inline void makeMovesP2(struct Moves moves, struct Board board, struct
             newBoards[moveCount] = (struct Board){0x10000000ULL,0x1000000000ULL};
             return;
         }
-        else if (con == 0x8000000000000000ULL){
+        else if (con == 1){
             newBoards[moveCount] = board;
             return;
         }

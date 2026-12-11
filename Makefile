@@ -51,6 +51,13 @@ dgct: FLAGS = -O3 -Xcompiler -O3 -Xcompiler -fopenmp -DNVCC -arch=native -DMAXRA
 dgct: OUT = comp/dgct
 dgct: build
 
+g: CC = nvcc
+g: SOURCES = main.c pawnsBFS.c forwardBSF.cu miniMaxDFS.cu backwardBSF.cu
+g: HEADER = functions.h structs.h bfs.h
+g: FLAGS = -O3 -Xcompiler -O3 -DNVCC -arch=native -DGPUBFS -DMAXVRAM=60000000000 -DGETVALUES=1000000
+g: OUT = comp/g
+g: build
+
 time: TIME = time
 time: test
 
