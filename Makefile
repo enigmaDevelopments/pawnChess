@@ -80,11 +80,27 @@ ct: build
 time: TIME = time
 time: test
 
+fullTime:
+	make all RAM=$(RAM) VRAM=$(VRAM)
+	make partTime TIMESIZE=9
+	make partTime TIMESIZE=14
+partTime:
+	time comp/dcs $(TIMESIZE)
+	time comp/dct $(TIMESIZE)
+	time comp/bcs $(TIMESIZE)
+	time comp/bct $(TIMESIZE)
+	time comp/bg  $(TIMESIZE)
+	time comp/dgcs $(TIMESIZE)
+	time comp/dgct $(TIMESIZE)
+	time comp/g $(TIMESIZE)
+	time comp/cs $(TIMESIZE)
+	time comp/ct $(TIMESIZE)
+
 test:
 	make all RAM=$(RAM) VRAM=$(VRAM)
 	$(TIME) comp/dcs 8
 	$(TIME) comp/dct 8
-	$(TIME) comp/bct 8
+	$(TIME) comp/bcs 8
 	$(TIME) comp/bct 8
 	$(TIME) comp/bg  8
 	$(TIME) comp/dgcs 8
