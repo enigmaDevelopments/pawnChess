@@ -58,6 +58,20 @@ g: FLAGS = -O3 -Xcompiler -O3 -DNVCC -arch=native -DGPUBFS -DMAXVRAM=60000000000
 g: OUT = comp/g
 g: build
 
+cs: CC = gcc
+cs: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.c backwardBSF.c frounterDFS.c
+cs: HEADER = functions.h structs.h bfs.h dfs.h
+cs: FLAGS = -O3 -DMAXRAM=10000000000 -DGETVALUES=1000000
+cs: OUT = comp/cs
+cs: build
+
+ct: CC = gcc
+ct: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.c backwardBSF.c frounterDFS.c
+ct: HEADER = functions.h structs.h bfs.h dfs.h
+ct: FLAGS = -O3 -fopenmp -DMAXRAM=10000000000 -DGETVALUES=1000000
+ct: OUT = comp/ct
+ct: build
+
 time: TIME = time
 time: test
 
@@ -68,8 +82,11 @@ test:
 	$(TIME) comp/bct 8
 	$(TIME) comp/bct 8
 	$(TIME) comp/bg  8
-	$(TIME) comp/dgcs 10
-	$(TIME) comp/dgct 10
+	$(TIME) comp/dgcs 8
+	$(TIME) comp/dgct 8
+	$(TIME) comp/g 8
+	$(TIME) comp/cs 8
+	$(TIME) comp/ct 8
 
 all:
 	make dcs
@@ -79,6 +96,9 @@ all:
 	make bg
 	make dgcs
 	make dgct
+	make g
+	make cs
+	make ct
 
 build $(SOURCES) $(HEADER):
 	mkdir -p comp
