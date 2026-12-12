@@ -66,7 +66,7 @@ g: build
 cs: CC = gcc
 cs: SOURCES = main.c pawnsBFS.c forwardBSF.c miniMaxDFS.c backwardBSF.c frounterDFS.c
 cs: HEADER = functions.h structs.h bfs.h dfs.h
-cs: FLAGS = -O3 -DMAXRAM=$(RAM) -DGETVALUES=$(VRAM)
+cs: FLAGS = -O3 -DMAXRAM=$(RAM) -DGETVALUES=1000000
 cs: OUT = comp/cs
 cs: build
 
