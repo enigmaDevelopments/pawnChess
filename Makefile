@@ -77,37 +77,25 @@ ct: FLAGS = -O3 -fopenmp -DMAXRAM=$(RAM) -DGETVALUES=1000000
 ct: OUT = comp/ct
 ct: build
 
-time: TIME = time
-time: test
-
 fullTime:
 	make all RAM=$(RAM) VRAM=$(VRAM)
-	make partTime TIMESIZE=9
-	make partTime TIMESIZE=14
+	make partTime RAM=$(RAM) VRAM=$(VRAM) TIMESIZE=9
+	make partTime RAM=$(RAM) VRAM=$(VRAM) TIMESIZE=14
 partTime:
-	time comp/dcs $(TIMESIZE)
-	time comp/dct $(TIMESIZE)
-	time comp/bcs $(TIMESIZE)
-	time comp/bct $(TIMESIZE)
-	time comp/bg  $(TIMESIZE)
-	time comp/dgcs $(TIMESIZE)
-	time comp/dgct $(TIMESIZE)
-	time comp/g $(TIMESIZE)
-	time comp/cs $(TIMESIZE)
-	time comp/ct $(TIMESIZE)
+	comp/dcs $(TIMESIZE)
+	comp/dct $(TIMESIZE)
+	comp/bcs $(TIMESIZE)
+	comp/bct $(TIMESIZE)
+	comp/bg  $(TIMESIZE)
+	comp/dgcs $(TIMESIZE)
+	comp/dgct $(TIMESIZE)
+	comp/g $(TIMESIZE)
+	comp/cs $(TIMESIZE)
+	comp/ct $(TIMESIZE)
 
 test:
 	make all RAM=$(RAM) VRAM=$(VRAM)
-	$(TIME) comp/dcs 8
-	$(TIME) comp/dct 8
-	$(TIME) comp/bcs 8
-	$(TIME) comp/bct 8
-	$(TIME) comp/bg  8
-	$(TIME) comp/dgcs 8
-	$(TIME) comp/dgct 8
-	$(TIME) comp/g 8
-	$(TIME) comp/cs 8
-	$(TIME) comp/ct 8
+	make partTime RAM=$(RAM) VRAM=$(VRAM) TIMESIZE=8
 
 all:
 	make dcs RAM=$(RAM) VRAM=$(VRAM)
